@@ -1,4 +1,16 @@
-# 🎆 Feliz 2027, en datos
+# 🎆 Feliz 2027, en datos — ¡pon tu nombre y pruébalo!
+
+## 👉 Pruébalo ahora, gratis y sin registro: https://socabdul.github.io/new-year-2027-particles/
+
+1. **Escribe tu nombre**, tu ciudad o tu empresa.
+2. Pulsa **«Crear el mío»** y mira: 2.600 partículas forman **2026**, explotan como fuegos
+   artificiales sobre Barcelona y se reagrupan en **2027 con tu nombre**.
+3. **Descarga tu imagen** y compártela donde quieras. Tarda 10 segundos.
+
+Funciona en el móvil y en el ordenador, sin instalar nada y sin registrarte.
+Pruébalo con tu nombre, con el de tu pareja, tu equipo o tu negocio… ¡y compártelo para que lo pruebe todo el mundo! 🎇
+
+---
 
 2.600 partículas de datos forman **2026**, explotan como fuegos artificiales sobre Barcelona
 con **gravedad y resistencia del aire reales**, y se reagrupan para formar **2027**.
