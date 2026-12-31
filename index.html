@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feliz 2027 en datos · Abdullah Fasih</title>
+<meta name="description" content="2.600 partículas de datos forman 2026, explotan como fuegos artificiales con gravedad real y se reagrupan en 2027. Pon tu nombre y crea el tuyo.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050a20;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center}
+h1{font-size:clamp(22px,5vw,38px);margin:22px 12px 4px}p{color:#b9cdf5;margin:4px 16px 14px}
+canvas{width:min(96vw,720px);height:auto;border-radius:18px;background:linear-gradient(#050a20,#101840)}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px}
+input{font-size:17px;padding:12px 16px;border-radius:12px;border:1px solid #35508f;background:#0b1533;color:#fff;width:min(70vw,320px)}
+button{font-size:17px;font-weight:700;padding:12px 20px;border:0;border-radius:12px;background:#ffd166;color:#201600;cursor:pointer}
+small{display:block;color:#8fa8d8;margin:10px 16px 28px}
+</style></head><body>
+<h1>🎆 Feliz 2027, en datos</h1>
+<p>2.600 partículas forman 2026, explotan con gravedad y resistencia del aire reales… y se reagrupan en 2027.</p>
+<canvas id="c" width="1080" height="1080"></canvas>
+<div class="row"><input id="name" maxlength="18" placeholder="Tu nombre o tu ciudad" value="Barcelona">
+<button id="go">Crear el mío</button><button id="dl">Descargar imagen</button></div>
+<small>Hecho con Python y JavaScript por Abdullah Fasih en Barcelona · Código abierto en GitHub</small>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=1080,H=1080,N=2600;
+const stars=Array.from({length:380},()=>({x:Math.random()*W,y:Math.random()*H*.8,r:Math.random()*1.8+.4,a:Math.random()*.7+.2}));
+function points(text,size,cy){const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d');
+ c.font='900 '+size+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(text,W/2,cy);
+ const d=c.getImageData(0,0,W,H).data,pts=[];for(let j=0;j<H;j+=4)for(let i=0;i<W;i+=4)if(d[(j*W+i)*4+3]>128)pts.push([i,j]);
+ return Array.from({length:N},()=>pts[Math.floor(Math.random()*pts.length)]);}
+let P=[],t0=performance.now(),name='Barcelona';
+const cols=['#ffd166','#ff6b6b','#76ffcb','#74b9ff','#ff9ff3','#ffffff'];
+function start(){name=(document.getElementById('name').value||'Barcelona').trim().slice(0,18);
+ const a=points('2026',360,430),b=points('2027',360,430),n=points(name.toUpperCase(),name.length>10?110:150,760);
+ P=a.map((p,i)=>{const burst=i%6,cx=[240,840,540,320,780,540][burst],cy=[320,280,220,450,470,360][burst];
+  const ang=Math.random()*6.283,sp=60+Math.random()*370;
+  return{p26:p,p27:b[i],pn:n[i],cx,cy,launch:2.2+burst*.45,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp-60,col:cols[i%6]};});
+ t0=performance.now();}
+const clamp=v=>Math.min(1,Math.max(0,v)),ease=v=>1-Math.pow(1-v,3);
+function fw(p,t){const dt=Math.max(t-p.launch,0),k=.55,g=300,e=Math.exp(-k*dt);
+ return[p.cx+p.vx/k*(1-e),p.cy+(p.vy+g/k)/k*(1-e)-g/k*dt,Math.exp(-Math.max(dt-1.1,0)*1.5)];}
+function draw(now){const t=(now-t0)/1000%14;x.clearRect(0,0,W,H);
+ x.fillStyle='#fff';stars.forEach(s=>{x.globalAlpha=s.a;x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill();});x.globalAlpha=1;
+ // skyline + spires
+ x.fillStyle='#030612';x.fillRect(0,H*.9,W,H*.1);
+ [[.40,.20],[.465,.26],[.535,.23],[.60,.17]].forEach(([cx,h])=>{x.beginPath();x.moveTo(W*(cx-.025),H);x.lineTo(W*(cx-.025),H*(.95-h));x.lineTo(W*cx,H*(.9-h));x.lineTo(W*(cx+.025),H*(.95-h));x.lineTo(W*(cx+.025),H);x.fill();});
+ for(const p of P){let px,py,col,a=1;
+  if(t<2.2){[px,py]=p.p26;col='#bed7ff';a=clamp(t/.6);}
+  else if(t<6.8){[px,py,a]=fw(p,t);col=p.col;if(t<p.launch){px=p.cx;py=H*.9-(H*.9-p.cy)*clamp((t-1.9)/.6);a=1;}}
+  else if(t<9.4){const s=fw(p,6.8),u=ease(clamp((t-6.8)/2));px=s[0]*(1-u)+p.p27[0]*u;py=s[1]*(1-u)+p.p27[1]*u;col='#ffd166';}
+  else{const u=ease(clamp((t-9.4)/1.6));px=p.p27[0]*(1-u)+p.pn[0]*u;py=p.p27[1]*(1-u)+p.pn[1]*u;col=u>.5?'#ffffff':'#ffd166';}
+  x.globalAlpha=a;x.fillStyle=col;x.beginPath();x.arc(px,py,2.6,0,7);x.fill();}
+ x.globalAlpha=1;x.textAlign='center';
+ if(t>10.6){x.fillStyle='#ffd166';x.font='800 64px system-ui';x.fillText('Feliz 2027',W/2,150);}
+ requestAnimationFrame(draw);}
+document.getElementById('go').onclick=start;
+document.getElementById('dl').onclick=()=>{const a=document.createElement('a');a.download='feliz-2027-'+name+'.png';a.href=cv.toDataURL('image/png');a.click();};
+start();requestAnimationFrame(draw);
+</script></body></html>
